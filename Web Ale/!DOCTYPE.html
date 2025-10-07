@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classe 1^F</title>
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #1e1e1e;
+  color: #f0f0f0;
+  margin:0; padding:0; height:100vh;
+  display:flex; flex-direction:column; align-items:center;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+body.light { background-color:#f5f5f5; color:#1e1e1e; }
+
+h1 {
+  font-family:'Trebuchet MS', cursive;
+  font-size:3em;
+  margin-top:100px;
+  text-align:center;
+  color:#ffb347;
+  text-shadow:2px 2px 6px rgba(0,0,0,0.5);
+  transition: color 0.6s ease;
+}
+
+/* Barra ricerca */
+.search-container { position:absolute; top:20px; left:50%; transform:translateX(-50%); }
+.search-box { position:relative; display:inline-block; }
+.search-box input[type="text"] {
+  padding:10px 14px 10px 36px; font-size:1em; border:none;
+  border-radius:25px; outline:none; width:280px;
+  background-color:#2a2a2a; color:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,0.4);
+  transition: background 0.6s, color 0.6s;
+}
+body.light .search-box input[type="text"]{ background:#e0e0e0; color:#1e1e1e; }
+.search-box::before { content:"🔍"; position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:1em; color:#aaa; }
+
+/* Hamburger menu */
+.hamburger { position:absolute; top:20px; left:20px; font-size:2em; cursor:pointer; color:#f0f0f0; z-index:1000; transition: color 0.6s; }
+body.light .hamburger { color:#1e1e1e; }
+.side-menu { position:fixed; top:0; left:0; width:220px; height:100%; background:#2a2a2a; box-shadow:2px 0 8px rgba(0,0,0,0.6); display:none; flex-direction:column; padding:60px 20px; animation-duration:0.5s; z-index:999; transition: background 0.6s, color 0.6s; }
+body.light .side-menu { background:#e0e0e0; color:#1e1e1e; }
+.fade-in { animation: fadeIn 0.5s forwards; } .fade-out { animation: fadeOut 0.5s forwards; }
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}} @keyframes fadeOut{from{opacity:1;}to{opacity:0;}}
+
+/* Miglioramento stile pulsanti menu hamburger */
+.side-menu button {
+  padding: 12px 20px;
+  margin-bottom: 10px; /* distanziamento */
+  border-radius: 8px;  /* angoli arrotondati */
+  font-weight: 500;
+  transition: background 0.3s, transform 0.2s ease;
+}
+
+.side-menu button:hover {
+  background: rgba(255,255,255,0.1);
+  transform: scale(1.03);
+}
+
+/* Rotella impostazioni */
+.settings-container { position:fixed; bottom:20px; right:20px; }
+.settings-wheel {
+  font-size:2em; cursor:pointer; opacity:0.2;
+  transition: opacity 0.3s ease, transform 0.3s ease, color 0.6s;
+}
+.settings-container:hover .settings-wheel { opacity:1; transform:translateY(-3px) scale(1.05);}
+body.light .settings-wheel { color:#1e1e1e; }
+.dropdown { position:absolute; bottom:50px; right:0; background:#2a2a2a; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.6); display:none; flex-direction:column; padding:8px 0; animation:fadeSlide 0.6s ease; overflow:hidden; transition: background 0.6s, color 0.6s;}
+body.light .dropdown { background:#e0e0e0; color:#1e1e1e;}
+@keyframes fadeSlide{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+/* Icona Account */
+.account-icon { position:fixed; top:20px; right:20px; width:45px; height:45px; border-radius:50%; background:#2a2a2a; color:#f0f0f0; display:flex; align-items:center; justify-content:center; font-size:1.6em; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.5); transition: transform 0.3s ease, background 0.6s, color 0.6s; overflow:hidden; z-index:1000;}
+body.light .account-icon { background:#e0e0e0; color:#1e1e1e; }
+.account-icon:hover { transform:scale(1.1); }
+
+/* Finestra Account */
+.account-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.3); display:none; justify-content:center; align-items:center; animation-duration:0.6s; z-index:1000; }
+.account-window { width:400px; height:300px; background:rgba(30,30,30,0.8); backdrop-filter:blur(10px); border-radius:16px; box-shadow:0 6px 18px rgba(0,0,0,0.6); display:flex; flex-direction:row; overflow:hidden; transition: background 0.6s, color 0.6s;}
+body.light .account-window { background:rgba(255,255,255,0.85); color:#1e1e1e;}
+.account-buttons { display:flex; flex-direction:column; width:50%; padding:20px; justify-content:flex-start; align-items:flex-start; gap:10px;}
+.account-buttons button { position:relative; background:none; border:none; color:#f0f0f0; font-size:1em; padding:10px 20px; text-align:left; cursor:pointer; width:100%; display:flex; align-items:center; gap:8px; border-radius:6px; transition:transform 0.2s ease, background 0.3s ease, color 0.6s; overflow:hidden;}
+body.light .account-buttons button{ color:#1e1e1e;}
+.account-buttons button:hover { transform:scale(1.05); background:rgba(255,255,255,0.1); }
+
+/* Ripple */
+.ripple { position:absolute; border-radius:50%; transform:scale(0); animation:ripple 0.6s linear; background-color: rgba(255,255,255,0.6); pointer-events:none;}
+@keyframes ripple { to{ transform:scale(4); opacity:0; }}
+</style>
+</head>
+<body>
+
+<div class="hamburger" onclick="toggleMenu()">☰</div>
+<div class="side-menu" id="sideMenu">
+  <button onclick="createRipple(event,this)">🆘 Assistenza</button>
+  <button onclick="createRipple(event,this)">✉️ Contattaci</button>
+  <button onclick="createRipple(event,this)">👥 Il nostro Team</button>
+  <button onclick="createRipple(event,this)">🛒 Shop</button>
+  <button onclick="createRipple(event,this)">⭐ Sponsor</button>
+</div>
+
+<div class="search-container">
+  <div class="search-box">
+    <input type="text" placeholder="Cerca...">
+  </div>
+</div>
+
+<h1 id="pageTitle">Classe 1^F</h1>
+
+<div class="settings-container">
+  <div class="settings-wheel" onclick="toggleDropdown()">⚙️</div>
+  <div class="dropdown" id="dropdownMenu">
+    <button onclick="toggleTheme()">🌗 Modalità chiara/scura</button>
+    <button onclick="changeBgColor()">🎨 Cambia colore sfondo</button>
+    <button onclick="changeTitleColor()">🖌️ Cambia colore titolo</button>
+  </div>
+</div>
+
+<div class="account-icon" id="accountIcon">👤</div>
+
+<div class="account-overlay" id="accountOverlay">
+  <div class="account-window" id="accountWindow">
+    <div class="account-buttons">
+      <button>🔒 Privacy e sicurezza</button>
+      <button>🧾 Dati personali</button>
+      <button>🚪 Logout</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const dropdown = document.getElementById("dropdownMenu");
+const sideMenu = document.getElementById("sideMenu");
+const accountIcon = document.getElementById("accountIcon");
+const overlay = document.getElementById("accountOverlay");
+const pageTitle = document.getElementById("pageTitle");
+let darkMode = true;
+
+// Hamburger
+function toggleMenu(){
+  if(sideMenu.style.display==="flex"){ sideMenu.classList.remove("fade-in"); sideMenu.classList.add("fade-out"); setTimeout(()=>sideMenu.style.display="none",500);}
+  else{ sideMenu.style.display="flex"; sideMenu.classList.remove("fade-out"); sideMenu.classList.add("fade-in"); }
+}
+
+// Rotella
+function toggleDropdown(){ dropdown.style.display = dropdown.style.display==="flex"?"none":"flex"; }
+
+// Toggle tema
+function toggleTheme(){
+  darkMode = !darkMode;
+  document.body.classList.toggle("light", !darkMode);
+}
+
+// Cambia colore sfondo
+function changeBgColor(){
+  const colors = ["#1e1e1e","#2c3e50","#34495e","#16a085","#8e44ad","#d35400","#27ae60"];
+  document.body.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+}
+
+// Cambia colore titolo
+function changeTitleColor(){
+  const colors = ["#ffb347","#e74c3c","#f1c40f","#2ecc71","#3498db","#9b59b6"];
+  pageTitle.style.color = colors[Math.floor(Math.random()*colors.length)];
+}
+
+// Account
+accountIcon.addEventListener("click", e=>{ createRipple(e, accountIcon); overlay.style.display="flex"; overlay.style.animation="fadeIn 0.6s forwards"; });
+overlay.addEventListener("click", e=>{ if(e.target===overlay) closeAccount(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeAccount(); if(sideMenu.style.display==="flex") toggleMenu(); dropdown.style.display="none"; }});
+function closeAccount(){ overlay.style.animation="fadeOut 0.6s forwards"; setTimeout(()=>overlay.style.display="none",600); }
+
+// Ripple effect
+function createRipple(e, el){
+  const c=document.createElement("span");
+  c.classList.add("ripple");
+  const r=el.getBoundingClientRect();
+  c.style.width=c.style.height=Math.max(r.width,r.height)+"px";
+  c.style.left=e.clientX-r.left-(r.width/2)+"px";
+  c.style.top=e.clientY-r.top-(r.height/2)+"px";
+  el.appendChild(c);
+  setTimeout(()=>c.remove(),600);
+}
+document.querySelectorAll('.account-buttons button').forEach(btn=>btn.addEventListener('click',e=>createRipple(e,btn)));
+document.querySelectorAll('.side-menu button').forEach(btn=>btn.addEventListener('click',e=>createRipple(e,btn)));
+document.querySelectorAll('.dropdown button').forEach(btn=>btn.addEventListener('click',e=>createRipple(e,btn)));
+</script>
+</body>
+</html>
